@@ -119,7 +119,7 @@ export function apply(ctx) {
 
   ctx.tools.register(defineTool({
     name: 'gate-check',
-    description: '关卡勾稽校验：把关卡从自报数字变成可核条目。动手前 init=true 生成模板（$DSH_HOME/gate/<id>.md，节名照模板 ## 01 原件 … ## 07 升级与归纳，共 7 节）；前五节动手前填，落盘、升级与归纳先写「回帖前补」，回帖前补完再校验。每节：结论 ≥10 个非空白字符（EVID 指针不计入）+ 一行 EVID: 指针（文件:行 必须真实存在 / tool:名字{...} / cmd:... / SKIP:理由）；SKIP 超过 2 节判整轮未做；还留着占位的节直接判不过。校验不删文件，下一次 init 覆盖清掉。输出「关卡：7/7 ✅」或「关卡：5/7（③⑥未过）」，照抄进对齐栏。',
+    description: '关卡勾稽校验：把关卡从自报数字变成可核条目。动手前 init=true 生成模板（$DSH_HOME/gate/<id>.md，节名照模板 ## 01 看懂了没有 … ## 05 输出力求精炼，共 5 节）；①—③ 动手前填，④画像·词条·归纳与⑤输出力求精炼先写「回帖前补」，回帖前补完再校验。每节：结论 ≥10 个非空白字符（EVID 指针不计入）+ 一行 EVID: 指针（文件:行 必须真实存在 / tool:名字{...} / cmd:... / SKIP:理由）；SKIP 超过 2 节判整轮未做；还留着占位的节直接判不过。校验不删文件；通过后 clean=true 删。输出「关卡：5/5 ✅」或「关卡：4/5（③未过）」，照抄进对齐栏。',
     parameters: {
       file: { type: 'string', description: '模板路径；缺省用 $DSH_HOME/gate/<sessionId>.md' },
       init: { type: 'boolean', description: 'true = 生成/重置模板（每次 init 覆盖旧文件）' },

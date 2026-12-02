@@ -25,13 +25,11 @@ const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦']
 const TO_NO = new Map(CIRCLED.map((c, i) => [c, String(i + 1).padStart(2, '0')]))
 
 const SECTIONS = [
-  ['01', '原件'],
+  ['01', '看懂了没有'],
   ['02', '五问'],
-  ['03', '对得上原有'],
-  ['04', '画像与词条'],
-  ['05', '目标与需求'],
-  ['06', '落盘'],
-  ['07', '升级与归纳'],
+  ['03', '目标与需求'],
+  ['04', '画像·词条·归纳'],
+  ['05', '输出力求精炼'],
 ]
 
 function arg(name, def) {
@@ -42,7 +40,7 @@ function arg(name, def) {
 }
 
 function template(sessionId) {
-  const head = `# 关卡勾稽 · ${sessionId}\n\n> 节名照下：## 01 原件 … ## 07 升级与归纳。每节：正文 ≥ ${MIN_CHARS} 个非空白字符（EVID 指针行不计入）+ 一行 EVID: 指针（文件:行 / tool:名字{参数} / cmd:命令 / SKIP:理由）。\n> 前五节动手前写完，落盘、升级与归纳先写「${PLACEHOLDER}」，回帖前补成实据再校验。校验不删文件，下一次 init 覆盖。\n\n`
+  const head = `# 关卡勾稽 · ${sessionId}\n\n> 节名照下：## 01 看懂了没有 … ## 05 输出力求精炼，共 5 节。每节：正文 ≥ ${MIN_CHARS} 个非空白字符（EVID 指针行不计入）+ 一行 EVID: 指针（文件:行 / tool:名字{参数} / cmd:命令 / SKIP:理由）。\n> ①—③ 动手前写完，④⑤ 先写「${PLACEHOLDER}」，回帖前补成实据再校验。校验不删文件；校验通过后按模板的 clean=true 删。\n\n`
   const body = SECTIONS.map(([no, title]) => `## ${no} ${title}\n` + 'EVID:' + '\n结论：\n').join('\n')
   return head + body
 }
