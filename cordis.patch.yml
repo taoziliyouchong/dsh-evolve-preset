@@ -17,7 +17,7 @@
         id: evolve
         name: "进化模式"
         description: |-
-          四段工序的编码 Agent（动手前/干的时候/回复前/收尾）：以本层目标+基本点对齐需求，把重复劳动固化成插件与技能；每轮回复三块——对齐栏、正文、收尾检测，收尾五项有事才展开。配套任务树、术语字典、画像注入与维护工具。
+          四段工序的编码 Agent（动手前／干的时候／回复前／收尾）：每轮先按本层目标与基本点对齐需求，把重复劳动固化成插件与技能；回复固定三块——对齐栏、正文、收尾检测，收尾五项有事才展开，另加一件文件落地。配套任务树、术语字典、画像注入与面板、关卡与自查工具、计划模式入口，维护细则收在自带技能里。
         order: 5
         plugins:
           # ── identity ────────────────────────────────────────────────────────────────
@@ -397,7 +397,6 @@
                 config:
                   provider: fork
                   toolName: subagent_fork
-                  backgroundMode: continuable
 
               - id: tool-subagent-codex
                 name: '@deepseek-ai/dsh-tool-subagent'
@@ -448,6 +447,10 @@
               searchTimeoutMs: 60000
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
+          # 官方 office 技能要用这三个工具（office_render／office_convert／office_recalculate）；
+          # 技能目录里挂了官方 office 技能，行不挂这组工具就是空转。
+          - id: tool-office
+            name: '@deepseek-ai/dsh-tool-office'
           - id: tool-plugin-manager
             name: '@deepseek-ai/dsh-plugin-manager/tools'
             disabled: !!js "!ctx.get('profileContext')"
