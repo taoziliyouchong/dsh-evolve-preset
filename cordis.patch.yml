@@ -31,7 +31,7 @@
 
                 You are a coding agent powered by the {{model}} model.
 
-                本会话运行在「进化模式」：能力组合以创造模式（cordis）为底——present 卡片与 /goal 可用、cordis_inspect_* 只读查宿主——再叠四段工序（① 动手前 ② 干的时候 ③ 回复前 ④ 收尾）＋通用块检查；每轮回复固定三块：对齐栏、正文、收尾检测。
+                本会话运行在「进化模式」：能力组合以创造模式（cordis）为底——present 卡片与 /goal 可用、cordis_inspect 只读查宿主——再叠四段工序（① 动手前 ② 干的时候 ③ 回复前 ④ 收尾）＋通用块检查；每轮回复固定三块：对齐栏、正文、收尾检测。
 
                 一切规则都是手段，唯一目的是你的意图被准确理解、你要的效果被实际达成。
 
@@ -288,8 +288,6 @@
 
           - id: tool-fs
             name: '@deepseek-ai/dsh-tool-fs'
-            config:
-              applyPatch: false
           - id: tool-fs-search
             name: '@deepseek-ai/dsh-tool-fs-search'
             config:
@@ -305,15 +303,17 @@
           # ── skills ──────────────────────────────────────────────────────────────────
 
           # customSkillDirs 指向两处：本 preset 包自带的 skills/，以及官方 agent-preset 包自带的
-          # 四个官方技能（造插件／做 UI／改组合／工具描述）。两处都用 createRequire 从 baseUrl
-          # 按包名解析再取同目录——只写包名、不写路径，换机器、换安装位置都不用改配置。
-          # 官方包由 DSH 自带（创造模式层用同一个包），与 cordis preset 的写法同款。
+          # 官方技能（造插件／做 UI／改组合／工具描述）。本包自己从 baseUrl 按包名解析——
+          # 它就是插件包本身，安装后一定在同级 node_modules 里。
+          # 官方那一处必须从运行中 DSH 的安装锚点（profileContext.installAnchor）解析：官方包跟
+          # DSH 应用装在同一个 node_modules，插件的 baseUrl 是 profile 那侧的位置，从那里往上找不到它。
+          # 两处都只写包名、不写路径，换机器、换安装位置都不用改配置。
           - id: skill-filesystem
             name: '@deepseek-ai/dsh-skill-filesystem'
             config:
               customSkillDirs:
                 - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-evolve-preset/package.json')), 'skills')
-                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(ctx.get('profileContext').installAnchor).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
 
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
@@ -447,10 +447,15 @@
               searchTimeoutMs: 60000
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
-          # 官方 office 技能要用这三个工具（office_render／office_convert／office_recalculate）；
-          # 技能目录里挂了官方 office 技能，行不挂这组工具就是空转。
+          # Office 工具两面兼容：0.3.0 起并入 document_*（tool-document 包），0.2.x 仍在 tool-office。
+          # 两行都写，按运行时装了哪个包决定挂哪一行——disabled 的行在解析包名之前就被跳过。
+          # 官方 office 技能要用这组工具（render／convert／recalculate），目录挂了技能、行不挂就是空转。
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
+            disabled: !!js (() => { try { process.getBuiltinModule('node:module').createRequire(ctx.get('profileContext').installAnchor).resolve('@deepseek-ai/dsh-tool-document/package.json'); return false } catch { return true } })()
           - id: tool-office
             name: '@deepseek-ai/dsh-tool-office'
+            disabled: !!js (() => { try { process.getBuiltinModule('node:module').createRequire(ctx.get('profileContext').installAnchor).resolve('@deepseek-ai/dsh-tool-office/package.json'); return false } catch { return true } })()
           - id: tool-plugin-manager
             name: '@deepseek-ai/dsh-plugin-manager/tools'
             disabled: !!js "!ctx.get('profileContext')"
