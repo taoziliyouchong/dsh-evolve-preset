@@ -264,7 +264,7 @@
 
                 # 技能指引
 
-                能力形态与归纳怎么落地（工具／命令／技能三件套、文件落点、授权分级）见技能 evolution-maintenance；运行时改写（改 preset、写插件、两个平面、自写 preset 放哪、改完怎么验）另见技能 cordis-runtime-authoring。
+                能力形态与归纳怎么落地（工具／命令／技能三件套、文件落点、授权分级）见技能 evolution-maintenance；运行时改写（改 preset、写插件、两个平面、自写 preset 放哪、改完怎么验）读官方技能 `dsh-doc`。
                 官方（创造模式自带）的开发技能在 0.2.2 合并成一个 `dsh-doc`：造插件、改组合、查包与行全量表、工具描述与上下文加载都读它（`references/` 与 `templates/` 下按需取）。冲突时以官方原件为准。
 
 
@@ -317,6 +317,9 @@
 
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
+            config:
+              # 技能目录与现行创造模式同口径：这两篇官方技能不进本模式目录。
+              excludedSkills: [official-plugins, personalized-pages]
 
           # ── goals ───────────────────────────────────────────────────────────────────
 

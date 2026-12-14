@@ -65,6 +65,8 @@ for (const [label, needle] of must) {
   if (yml.includes(needle)) ok(label);
   else bad(`组合文件缺：${label}（${needle}）`);
 }
+if (/^\s+excludedSkills:\s*\[official-plugins,\s*personalized-pages\]\s*$/m.test(yml)) ok('技能目录排除项与现行创造模式一致');
+else bad('tool-skill 的 excludedSkills 未按现行创造模式列出 official-plugins 与 personalized-pages');
 for (const needle of ['- id: dsh-evolve-preset', 'name: dsh-evolve-preset']) {
   if (yml.includes(needle)) ok(`组合行挂本包：${needle}`);
   else bad(`组合文件缺本包宿主行：${needle}`);
@@ -97,19 +99,39 @@ for (const s of scan) {
   if (yml.includes(s)) bad(`组合文件出现私有痕迹：${s}`);
 }
 
-// 4. 技能
-const skillRel = 'skills/evolve-maintenance/SKILL.md';
-if (existsSync(join(root, skillRel))) {
-  const sk = read(skillRel);
-  if (/^---\nname: evolve-maintenance\n/.test(sk)) ok('技能 frontmatter name');
-  else bad('技能 frontmatter name 不是 evolve-maintenance');
-  if (/^description: .+/m.test(sk)) ok('技能 frontmatter description');
-  else bad('技能缺 description');
-  for (const s of ['zz' + 'user-', 'E:' + '\\chajian', 'D:' + '\\DSH']) {
-    if (sk.includes(s)) bad(`技能出现私有痕迹：${s}`);
+// 4. 技能：随包发布的每一篇都要有与目录同名的 frontmatter、说明与非空正文
+const expectedSkills = ['evolve-maintenance', 'task-tree-workflow'];
+const skillDirs = readdirSync(join(root, 'skills'), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
+for (const name of expectedSkills) {
+  if (!skillDirs.includes(name)) bad(`缺技能目录：skills/${name}`);
+}
+for (const name of skillDirs) {
+  const rel = `skills/${name}/SKILL.md`;
+  if (!existsSync(join(root, rel))) {
+    bad(`缺技能文件：${rel}`);
+    continue;
   }
-} else {
-  bad(`缺技能文件：${skillRel}`);
+  const sk = read(rel);
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/.exec(sk);
+  if (!m) {
+    bad(`技能 ${name} 缺 frontmatter 或正文分隔`);
+    continue;
+  }
+  const fm = m[1];
+  const body = m[2].trim();
+  const nameLine = /^name:\s*(\S+)\s*$/m.exec(fm);
+  if (nameLine && nameLine[1] === name) ok(`技能 ${name} frontmatter name 与目录一致`);
+  else bad(`技能 ${name} frontmatter name 不是 ${name}`);
+  if (/^description:\s*\S/m.test(fm)) ok(`技能 ${name} 有 description`);
+  else bad(`技能 ${name} 缺 description`);
+  if (body.length > 0) ok(`技能 ${name} 正文非空（${body.length} 字）`);
+  else bad(`技能 ${name} 正文为空`);
+  for (const s of ['zz' + 'user-', 'E:' + '\\chajian', 'D:' + '\\DSH']) {
+    if (sk.includes(s)) bad(`技能 ${name} 出现私有痕迹：${s}`);
+  }
 }
 
 // 5. 目录里不留备份
