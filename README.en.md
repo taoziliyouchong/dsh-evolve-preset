@@ -1,4 +1,4 @@
-﻿# dsh-evolve-preset
+# dsh-evolve-preset
 
 [中文](README.md) | **English**
 
@@ -54,7 +54,7 @@ dsh plugin --profile desktop add dsh-evolve-preset
 
 Restart DSH, then pick "进化模式" in Settings → Modes.
 
-Requires DSH >= 0.2.1-alpha.4 (same as `engines.dsh`): the preset composition references `dsh-plugin-market/tools`, available from 0.2.1-alpha.4.
+Requires DSH >= 0.3.0-rc.2 (same as `engines.dsh`): the preset composition is aligned with that host release.
 
 From the repository instead of npm:
 
@@ -98,4 +98,3 @@ Open an issue: https://github.com/taoziliyouchong/dsh-evolve-preset/issues
 ## License
 
 MIT
-

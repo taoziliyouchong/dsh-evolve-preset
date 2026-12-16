@@ -1,4 +1,4 @@
-﻿# dsh-evolve-preset
+# dsh-evolve-preset
 
 **中文** | [English](README.en.md)
 
@@ -56,7 +56,7 @@ dsh plugin --profile desktop add dsh-evolve-preset
 
 装完重启 DSH，在 设置 →「模式」里选「进化模式」开新会话。
 
-要求 DSH >= 0.2.1-alpha.4（与 `package.json` 的 `engines.dsh` 同口径）：模式组合里用到 `dsh-plugin-market/tools`，它从 0.2.1-alpha.4 起才有。
+要求 DSH >= 0.3.0-rc.2（与 `package.json` 的 `engines.dsh` 同口径）：现行模式组合按该版本宿主对齐。
 
 从仓库装（不想走 npm 时）：
 
@@ -129,4 +129,3 @@ dsh plugin --profile desktop add dsh-evolve-preset
 ## 许可
 
 MIT
-
