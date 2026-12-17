@@ -15,7 +15,7 @@ Evolution mode is an agent mode for DSH. It leaves model capability alone and ch
 | Profile injection | host hook | injects `$DSH_HOME/evolve/user-profile.md` and the task-profile list at session start; ships no profile content |
 | Profile panel | settings + sidebar | roster, per-entry editing, structure, settings, raw text |
 | Alignment-bar styling | browser half | smaller, dimmer alignment bar and closing check; the body is untouched |
-| Self-check tools | tools | `net-clean-check`, `profile-lint`, `gate-check` |
+| Self-check tools | tools | `net-clean-check`, `profile-lint`, `gate-check`; `profile-lint` checks every profile entry: anything over 40 characters (list marker excluded, punctuation counted) is marked unusable and listed, so the AI shortens it on the spot |
 | Settings page | settings page + host routes | thinking reminder (start seconds / retry interval / content / on-off), closing-check switch, cross-session query switch, compression-plugin notice; stored in `$DSH_HOME/evolve/evolution-settings.json` |
 | Plan-mode entry | tool | `enter_plan_mode`; not registered when the composition has no planMode service |
 | Basic terms | host hook | once the dictionary's general layer exists, fills in the evolution-mode term set; adds only missing entries, never overwrites or deletes |

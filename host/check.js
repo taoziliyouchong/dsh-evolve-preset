@@ -2,7 +2,7 @@
  * 类型：工具；解决：交付物与画像的合规体检每次靠手敲 node 脚本（路径靠记、输出要人读、忘了跑就没跑）；
  * 作用：两条工具跑完净版校验与画像体检，命中与退出码直接给结论。
  *   - net-clean-check：净版交付物扫「项目推进过程」痕迹词，命中列出文件:行号。
- *   - profile-lint：$DSH_HOME 下画像文件体检（加粗/引用块/行首缩进/跨层重复）。
+ *   - profile-lint：$DSH_HOME 下画像文件体检（每条超过 40 字判不可用并逐条列出；加粗/引用块/行首缩进/跨层重复）。
  *   - gate-check：关卡勾稽校验（7 节，每节一条 EVID 指针）。
  * 脚本本体在包内 assets/（随包发布，不引用外部目录）。
  */
@@ -103,13 +103,13 @@ export function apply(ctx) {
 
   ctx.tools.register(defineTool({
     name: 'profile-lint',
-    description: '画像文件体检（只读）：扫 $DSH_HOME/evolve/user-profile.md 与 evolve/user-profile.d/*.md 的排版与错层——加粗/引用块/行首缩进（设置栏是纯文本框、不渲染 markdown）、规则口吻混入、跨层重复条目。改完画像跑一次。',
+    description: '画像文件体检（只读）：扫 $DSH_HOME/evolve/user-profile.md 与 evolve/user-profile.d/*.md 的排版、字数与错层——每个条目超过 40 字（去掉列表序号后连标点计）判为不可用，超长逐条列出，让 AI 当场改短；加粗/引用块/行首缩进（设置栏是纯文本框、不渲染 markdown）、规则口吻混入、跨层重复条目也拦。改完画像跑一次。',
     parameters: {},
     output: {
       schema: OUT_SCHEMA,
       render: (_args, value) => [{
         type: 'text',
-        text: (value.ok ? '✅ 画像体检通过' : '❌ 有 FAIL（退出码 ' + value.exitCode + '）') + '：\n' + value.text,
+        text: (value.ok ? '✅ 画像体检通过' : '❌ 有 FAIL（不可用；退出码 ' + value.exitCode + '），按下列条目改短后重跑') + '：\n' + value.text,
       }],
     },
     async execute(_args, exec) {

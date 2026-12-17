@@ -15,7 +15,7 @@
 | 画像注入 | 宿主钩子 | 开场注入 `$DSH_HOME/evolve/user-profile.md` 与任务画像清单；仓库不预置任何画像内容 |
 | 画像面板 | 设置页 + 侧栏 | 名册、逐条编辑、结构、设置、原文 |
 | 对齐栏样式 | 浏览器半边 | 把对齐栏与收尾检测调小调淡，正文不动 |
-| 自查工具 | 工具 | `net-clean-check`、`profile-lint`、`gate-check` |
+| 自查工具 | 工具 | `net-clean-check`、`profile-lint`、`gate-check`；`profile-lint` 逐条检查画像：条目超过 40 字（去掉列表序号后连标点计）直接判为不可用并逐条列出，让 AI 当场改短 |
 | 设置页 | 设置页 + 宿主路由 | 思考提醒（起始秒数／复查间隔／内容／开关）、收尾检测开关、跨回合查询开关、上下文压缩插件提醒；设置存 `$DSH_HOME/evolve/evolution-settings.json` |
 | 计划模式入口 | 工具 | `enter_plan_mode`；组合里没有 planMode 服务时不注册 |
 | 基础词条 | 宿主钩子 | 字典通用层建好后，补一套进化模式基础词条；只补缺失，不覆盖、不删已有条目 |
