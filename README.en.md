@@ -2,9 +2,11 @@
 
 [中文](README.md) | **English**
 
-One package, the whole Evolution mode: the preset itself plus the task tree, profile injection and panel, alignment-bar styling, self-check tools, and the plan-mode entry tool.
+Evolution mode is an agent mode for DSH that performs better on long tasks and engineering tasks.
 
-Evolution mode is an agent mode for DSH. It leaves model capability alone and changes how the model works each turn: before acting, it pins the job down — what this layer must achieve, which principles to follow, which boundaries are fixed, what is only a direction — and lays it out in four lines in front of you, recorded in the task tree so you can see where the work stands. Then it works to those lines, and every reply comes in three blocks: alignment bar, body, closing check.
+It fixes how the model works each turn into four stages: before acting, while working, before replying, and closing out. Before acting, it pins the job down — what this layer must achieve, which principles to follow, which boundaries cannot be crossed, what is only a direction — and lays it out in four lines in front of you, recorded in the task tree. Long tasks therefore stay anchored to their original goal and progress, and you can always see where the work stands and what it serves; on engineering tasks, the rationale, trade-offs, boundaries and acceptance criteria stay in plain view, working to the key principles and closing against gates. The model also builds a lasting profile of your preferences and conventions, and repetitive work settles into plugins and skills. Every reply comes in three blocks: alignment bar, body, closing check.
+
+One package, the whole Evolution mode: the preset itself plus the task tree, profile injection and panel, alignment-bar styling, self-check tools, and the plan-mode entry tool.
 
 ## What this one package contains
 
