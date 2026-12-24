@@ -17,7 +17,7 @@
 | 画像注入 | 宿主钩子 | 开场注入 `$DSH_HOME/evolve/user-profile.md` 与任务画像清单；仓库不预置任何画像内容 |
 | 画像面板 | 设置页 + 侧栏 | 名册、逐条编辑、结构、设置、原文 |
 | 对齐栏样式 | 浏览器半边 | 把对齐栏与收尾检测调小调淡，正文不动 |
-| 自查工具 | 工具 | `net-clean-check`、`profile-lint`、`gate-check`；`profile-lint` 逐条检查画像：条目超过 40 字（去掉列表序号后连标点计）直接判为不可用并逐条列出，让 AI 当场改短 |
+| 自查工具 | 工具 | `net-clean-check`、`profile-lint`、`gate-check`；`profile-lint` 逐条检查画像：条目超过 40 字（去掉列表序号后连标点计）直接判为不可用并逐条列出，让 AI 当场改短；`gate-check` 默认走 entries 工具代笔，全过后自动回写任务树关卡行并清理本轮文档 |
 | 设置页 | 设置页 + 宿主路由 | 思考提醒（起始秒数／复查间隔／内容／开关）、收尾检测开关、跨回合查询开关、上下文压缩插件提醒；设置存 `$DSH_HOME/evolve/evolution-settings.json` |
 | 计划模式入口 | 工具 | `enter_plan_mode`；组合里没有 planMode 服务时不注册 |
 | 基础词条 | 宿主钩子 | 字典通用层建好后，补一套进化模式基础词条；只补缺失，不覆盖、不删已有条目 |
@@ -35,6 +35,13 @@
 ## 任务树的写入护栏
 
 连着改节点（`align`／`set`／`move`／`drop`）而期间没有建立新目标（`new`／`add`）时，写入按次数交替拦放：第 1、2 次放行；**第 3 次报提示并拒绝写入**；第 4 次放行但仍提示，第 5 次拒绝，第 6 次放行仍提示——从第 3 次起单数拦、双数放。解除办法：建立一个新目标（`new` 立根或 `add` 挂一支），计数即清零。
+
+## 关卡怎么收口
+
+- **默认工具代笔**：模型调 `gate-check` 只交每节结论与依据（`entries=[{no, conclusion, evid}]`），不手写文件。开场 `stage=open` 交 ①—③（未全过正常，接着干活），收口 `stage=close` 交 ④⑤ 或被打回的节（可与上次合并重交）。
+- **全过与清理**：工具按同一套模板规则渲染并校验（每节结论默认 ≥10 字、带合法 `EVID` 指针、SKIP 不超上限）。全过后自动把「关卡」结论写进任务树当前节点、删本轮关卡文档，并返回带 `关卡` 行的最终对齐栏整块供照抄；未全过保留文档、列出未过项。
+- **旧结论失效**：四样有实质变更或换了落点节点时，旧关卡结论自动清掉；新一轮 `stage=open` 会清掉上一轮写的关卡结论与同模板旧文档。旧路 `init` 生成空白文档、手写后校验、`align` 带 `gate` 补行、`clean=true` 清理都保留。
+- **模板来源**：随包自带 `assets/gate-templates/evolution.json`（5 节）。`$DSH_HOME/gate/templates/<模板名>.json` 放同名文件可只写要改的门槛字段做局部覆盖，放新名字可加自定义模板；也可 `templateFile` 直接指定模板 JSON，`templateAction=list/get/put/remove` 管理用户模板。
 
 ## 设置页
 
@@ -86,7 +93,7 @@ dsh plugin --profile desktop add dsh-evolve-preset
 > **基本点**：①……〔画像〕
 > **硬需求**：①……〔原话〕
 > **软需求**：①……
-> **关卡**：7/7 ✅
+> **关卡**：5/5 ✅
 
 （正文）
 
@@ -106,7 +113,7 @@ dsh plugin --profile desktop add dsh-evolve-preset
 - `lib/client.js` —— 浏览器半边：一个入口装三块 UI（任务树面板、画像面板、对齐栏样式）
 - `cordis.patch.yml` —— 模式声明＋组合行＋本包宿主行
 - `skills/` —— 两篇技能：`evolve-maintenance`（维护细则）、`task-tree-workflow`（任务树用法）
-- `assets/` —— 自查工具的三个脚本，加一份基础词条 `basic-terms.md`（随包发布，不引用外部目录）
+- `assets/` —— 自查工具的三个脚本、随包关卡模板 `gate-templates/evolution.json` 与基础词条 `basic-terms.md`（随包发布，不引用外部目录）
 
 ## 已知限制
 

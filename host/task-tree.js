@@ -670,6 +670,12 @@ function applyAlign(sessionId, patch, source, cwd) {
     rec.root.title = next.goal.length > 30 ? `${next.goal.slice(0, 30)}…` : next.goal
     rec.root.auto = false
   }
+  // 四样有实质变更或换了落点节点：上一轮／上一个节点的关卡结论不再代表这一版，清掉。
+  const prevNodeId = existing && existing.align && existing.align.nodeId
+  if (!sameAsPrev || (prevNodeId && target && prevNodeId !== target.id)) {
+    delete rec.gate
+    if (target) delete target.gate
+  }
   rec.align = {
     ...next,
     source: source === 'user' ? 'user' : 'agent',
@@ -958,6 +964,47 @@ function replyAlignBlock(block, gate) {
   // gate 可以空：动手前那一版还没校验，照实写「待校验」，收口那次 align 再补真结论。
   quoted.push(`> **关卡**：${pick(gate) || '待校验'}\\`)
   return quoted.join('\n')
+}
+
+/**
+ * 把校验通过后的关卡结论写进当前层节点，并返回带关卡行的最终对齐栏整块。
+ * 供 gate-check 的 entries 收口在验后调用（由工具代笔回写，不再靠模型再 align 一次）。
+ * 文件仍是关卡真值；这里只记结论并与对齐栏快照同份返回。
+ */
+function attachGate(sessionId, text, template) {
+  const gateText = pick(text)
+  if (!gateText) throw new Error('attachGate 需要关卡结论（如 5/5 ✅）')
+  const rec = loadTree(sessionId)
+  if (!rec || !rec.root) return { ok: false, reason: '本会话还没有任务树' }
+  const align = alignOf(rec)
+  if (!align || !align.goal) return { ok: false, reason: '本会话没有可回写的对齐栏' }
+  let target = null
+  const snapNodeId = rec.align && rec.align.nodeId
+  if (snapNodeId) {
+    const n = findNodeAny(rec, snapNodeId)
+    if (n && n.status === 'active') target = n
+  }
+  if (!target) target = currentLayerNode(rec.root, rec.currentId)
+  if (!target) return { ok: false, reason: '本会话当前没有可写的任务节点' }
+  const at = new Date().toISOString()
+  target.gate = { text: gateText, template: template || '', at }
+  rec.gate = { text: gateText, template: template || '', at, nodeId: target.id }
+  saveTree(rec)
+  const block = replyAlignBlock(renderAlignBlock(rec, target, align), gateText)
+  return { ok: true, block, gate: gateText, nodeId: target.id }
+}
+
+/** 开新一轮时清掉上一轮写进树的关卡结论（只动 gate 字段，不碰四样与节点）。 */
+function clearGate(sessionId) {
+  const rec = loadTree(sessionId)
+  if (!rec) return false
+  let changed = false
+  if (rec.gate) { delete rec.gate; changed = true }
+  for (const node of walkAll(rec)) {
+    if (node && node.gate) { delete node.gate; changed = true }
+  }
+  if (changed) saveTree(rec)
+  return changed
 }
 
 /* ───────────────── 长思考 40 秒先交一版对齐栏（2026-11-09） ───────────────── */
@@ -2226,7 +2273,7 @@ export function apply(ctx) {
         action: {
           type: 'string',
           enum: ['read', 'new', 'add', 'move', 'set', 'drop', 'align', 'tail', 'unplaced', 'check', 'export', 'list'],
-          description: 'read 读本会话的树（默认，含「现在做到哪」行）｜new 按需立树（已有树时只有确认无联系、或它是衍生出来的问题（带 from）才带 unrelated=true 另立）｜add 挂到某父下（parent/title/serves/goal/accept；父必须先有目标；带 from=<源id> 挂成源的平级、不写 serves）｜move 改挂父（id/parent/serves）｜set 改节点（id/title/goal/accept/serves/status）｜drop 整支移除（id，含子节点）｜align 同步对齐栏（goal＝本层目标/accept/points/hard/soft/gate；gate＝关卡行，必填；accept＝这一层的验收，跟本层目标同一行；默认写当前层＝进行中链末端，不是根；根目标只能是一件事（不许用「；」或句号并列两个效果），且默认不许逐轮改——要纠偏就显式 align id=<根id> force=true why=<偏在哪>，旧的那句留一行「目标修正前」；new／add／force 纠偏时硬需求须带〔反推〕标记或「反推无新增」，缺了拒收）｜unplaced 未归位清单（title 登记／id 序号清除）｜check 体检｜export 写 <工作区>\\任务树.md｜list 列出各会话的树',
+          description: 'read 读本会话的树（默认，含「现在做到哪」行）｜new 按需立树（已有树时只有确认无联系、或它是衍生出来的问题（带 from）才带 unrelated=true 另立）｜add 挂到某父下（parent/title/serves/goal/accept；父必须先有目标；带 from=<源id> 挂成源的平级、不写 serves）｜move 改挂父（id/parent/serves）｜set 改节点（id/title/goal/accept/serves/status）｜drop 整支移除（id，含子节点）｜align 同步对齐栏（goal＝本层目标/accept/points/hard/soft/gate；gate＝关卡行，可省，省略时落「待校验」；accept＝这一层的验收，跟本层目标同一行；默认写当前层＝进行中链末端，不是根；根目标只能是一件事（不许用「；」或句号并列两个效果），且默认不许逐轮改——要纠偏就显式 align id=<根id> force=true why=<偏在哪>，旧的那句留一行「目标修正前」；new／add／force 纠偏时硬需求须带〔反推〕标记或「反推无新增」，缺了拒收）｜unplaced 未归位清单（title 登记／id 序号清除）｜check 体检｜export 写 <工作区>\\任务树.md｜list 列出各会话的树',
         },
         id: { type: 'string', description: '节点 id，如 n3；align 时可传要同步到的节点 id（缺省＝当前进行中链的末端）；unplaced 时填序号' },
         parent: { type: 'string', description: '父节点 id（不填＝挂在根下）' },
@@ -2237,7 +2284,7 @@ export function apply(ctx) {
         points: { type: 'string', description: '这一层的基本点，多条用「｜」分隔（对齐栏与卡片展开都显示它）' },
         hard: { type: 'string', description: '这一层的硬需求（不容更改的那几条，多条用「｜」分隔）' },
         soft: { type: 'string', description: '这一层的软需求（可换可弃的方向项，多条用「｜」分隔）' },
-        gate: { type: 'string', description: '对齐栏「关卡」行：全过写「7/7 ✅」，有没过的写「5/7（③⑥未过）」。动手前那一版可以不传（渲染成「待校验」），收口校验后再补一次；工具拿它把四样连关卡拼成回帖可直接照抄的整块' },
+        gate: { type: 'string', description: '对齐栏「关卡」行：全过写「5/5 ✅」，有没过的写「4/5（③未过）」。动手前那一版可以不传（渲染成「待校验」）；收口由 gate-check 的 entries 全过后自动写回，也可手工传值；工具拿它把四样连关卡拼成回帖可直接照抄的整块' },
         force: { type: 'boolean', description: '仅 align 用：覆盖用户刚在侧栏改过的版本，或确认目标纠偏（根目标写偏了要改回，同一条任务不是换任务）——两种情况都带 true，并先复述你理解成什么；纠偏时原来那句会留一行（带 why 记偏在哪）' },
         items: { type: 'array', items: { type: 'string' }, description: 'tail 用：收尾检测的条目，一条一项（如「画像：无新增。」「词条：无。」「待确认：…」）' },
       status: { type: 'string', enum: ['active', 'pending', 'done', 'obsolete'], description: '节点状态：active 运行中（正在做的那一支；界面上全树只显示一个「运行中」，其余未完成的显示「排队中」）／pending 排队中（已列出、等轮到的）／done 已定（做完且验收）／obsolete 已废（留在树上、灰暗、不参与运行）' },
@@ -2652,6 +2699,8 @@ export const _internals = {
   isAutoRoot,
   renderAlignBlock,
   parseAlignBlock,
+  attachGate,
+  clearGate,
   depthOf,
   nodeDepth,
   alignDepth,

@@ -4,6 +4,7 @@
 // 任一条失败退出码 1。
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -88,9 +89,29 @@ if (client.includes('__panels') && client.includes('typeof m.apply')) ok('客户
 else bad('客户端面板没有统一 apply（面板不会挂上）');
 if (client.includes('dsh-evolution-settings/api')) ok('客户端含设置面板');
 else bad('客户端缺设置面板');
-for (const f of ['net-clean-check.mjs', 'profile-lint.mjs', 'gate-check.mjs', 'basic-terms.md']) {
+for (const f of ['net-clean-check.mjs', 'profile-lint.mjs', 'gate-check.mjs', 'gate-templates/evolution.json', 'basic-terms.md']) {
   if (existsSync(join(root, 'assets', f))) ok(`assets/${f} 存在`);
   else bad(`缺 assets/${f}`);
+}
+try {
+  const tpl = JSON.parse(read('assets/gate-templates/evolution.json'));
+  if (tpl.name === 'evolution' && Array.isArray(tpl.sections) && tpl.sections.length === 5) ok('随包 evolution 模板 5 节可解析');
+  else bad('随包 evolution 模板结构不对');
+} catch (e) {
+  bad(`随包 evolution 模板不可解析：${e.message}`);
+}
+for (const needle of ['stage=open', 'stage=close', 'template=evolution']) {
+  if (yml.includes(needle)) ok(`persona 含新关卡流程标记：${needle}`);
+  else bad(`persona 缺新关卡流程标记：${needle}`);
+}
+for (const stale of ['【建关】', '【验关】', '【收口对齐】']) {
+  if (yml.includes(stale)) bad(`persona 仍残留旧关卡步骤：${stale}`);
+  else ok(`persona 不含旧步骤：${stale}`);
+}
+for (const [label, txt] of [['host/check.js', read('host/check.js')], ['assets/gate-check.mjs', read('assets/gate-check.mjs')], ['host/task-tree.js', read('host/task-tree.js')]]) {
+  for (const s of ['zz' + 'user-', 'E:' + '\\chajian', 'D:' + '\\DSH']) {
+    if (txt.includes(s)) bad(`${label} 出现私有痕迹：${s}`);
+  }
 }
 
 // 3. 残留扫描（词表拆开写，避免本文件自己命中）
@@ -138,6 +159,11 @@ for (const name of skillDirs) {
 const junk = readdirSync(root).filter((n) => n.includes('.bak'));
 if (junk.length) bad(`目录里有备份文件：${junk.join(', ')}`);
 else ok('无 .bak 残留');
+
+// 6. entries 工具代笔关卡链路实测（临时 DSH_HOME，不起 DSH）
+const gf = spawnSync(process.execPath, [join(root, 'scripts', 'gate-flow.test.mjs')], { encoding: 'utf8', env: { ...process.env } });
+if (gf.status === 0) ok('gate-flow.test.mjs 关卡代笔链路全过');
+else bad(`gate-flow.test.mjs 失败：${(gf.stdout || '') + (gf.stderr || '')}`);
 
 console.log(fails.length ? `\nFAIL：${fails.length} 项` : '\n冒烟通过');
 process.exit(fails.length ? 1 : 0);

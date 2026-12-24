@@ -17,7 +17,7 @@ One package, the whole Evolution mode: the preset itself plus the task tree, pro
 | Profile injection | host hook | injects `$DSH_HOME/evolve/user-profile.md` and the task-profile list at session start; ships no profile content |
 | Profile panel | settings + sidebar | roster, per-entry editing, structure, settings, raw text |
 | Alignment-bar styling | browser half | smaller, dimmer alignment bar and closing check; the body is untouched |
-| Self-check tools | tools | `net-clean-check`, `profile-lint`, `gate-check`; `profile-lint` checks every profile entry: anything over 40 characters (list marker excluded, punctuation counted) is marked unusable and listed, so the AI shortens it on the spot |
+| Self-check tools | tools | `net-clean-check`, `profile-lint`, `gate-check`; `profile-lint` checks every profile entry: anything over 40 characters (list marker excluded, punctuation counted) is marked unusable and listed, so the AI shortens it on the spot; `gate-check` defaults to tool-drafted `entries` and writes the gate result back to the task tree on pass |
 | Settings page | settings page + host routes | thinking reminder (start seconds / retry interval / content / on-off), closing-check switch, cross-session query switch, compression-plugin notice; stored in `$DSH_HOME/evolve/evolution-settings.json` |
 | Plan-mode entry | tool | `enter_plan_mode`; not registered when the composition has no planMode service |
 | Basic terms | host hook | once the dictionary's general layer exists, fills in the evolution-mode term set; adds only missing entries, never overwrites or deletes |
@@ -33,6 +33,13 @@ The term dictionary `dsh-term-dict` is a package dependency (requires 0.2.0 or n
 ## Task-tree write guard
 
 Repeated node edits (`align` / `set` / `move` / `drop`) with no new objective (`new` / `add`) in between are throttled: the 1st and 2nd pass; the **3rd is refused with a hint**; the 4th passes with a hint, the 5th is refused, the 6th passes with a hint — odd attempts are refused, even ones pass. Creating a new objective (`new` or `add`) resets the counter.
+
+## How gates close
+
+- **Tool-drafted by default**: the model calls `gate-check` with per-section conclusions and evidence (`entries=[{no, conclusion, evid}]`) instead of writing the file by hand. `stage=open` submits sections ①–③ at the start (not all passing is expected), and `stage=close` submits ④–⑤ or rejected sections at wrap-up, merging into the same round document.
+- **Pass and cleanup**: the tool renders and validates with one shared rule set (by default ≥10 non-space characters per conclusion, a valid `EVID` pointer, bounded `SKIP` count). On a full pass it writes the gate verdict into the current task-tree node, deletes the round document, and returns the final alignment block with the `关卡` line ready to paste. On a partial pass the document stays and failing sections are listed for resubmission.
+- **Staleness**: changing the four alignment items or switching target node clears the old gate verdict; a new `stage=open` also clears the previous verdict and older same-template documents. The manual `init` / hand-edit / validate path, `align` with `gate`, and `clean=true` remain available.
+- **Templates**: the package bundles `assets/gate-templates/evolution.json` (5 sections). Dropping `$DSH_HOME/gate/templates/<name>.json` with the same name overrides only the specified threshold fields; a new name adds a custom template. `templateFile` points at a template JSON directly, and `templateAction=list/get/put/remove` manages user templates.
 
 ## Settings page
 
@@ -84,7 +91,7 @@ Keep `dsh-term-dict`: it is a dependency, not a duplicate.
 - `lib/client.js` — browser half: one entry hosting three UIs
 - `cordis.patch.yml` — preset declaration, composition rows, this package's host row
 - `skills/` — `evolve-maintenance` and `task-tree-workflow`
-- `assets/` — the three self-check scripts plus the basic term set `basic-terms.md`
+- `assets/` — the three self-check scripts, the bundled gate template `gate-templates/evolution.json` and the basic term set `basic-terms.md`
 
 ## Known limits
 
