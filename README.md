@@ -15,7 +15,7 @@
 | 模式本体 | agent preset | persona 正文（四段工序）＋组合行＋一篇维护技能 |
 | 任务树 | 工具 + 侧栏面板 | `task-tree` 工具；每轮对齐栏注入；树文件在 `$DSH_HOME/task-trees/sessions/` |
 | 画像注入 | 宿主钩子 | 开场注入 `$DSH_HOME/evolve/user-profile.md` 与任务画像清单；仓库不预置任何画像内容 |
-| 画像面板 | 设置页 + 侧栏 | 名册、逐条编辑、结构、设置、原文 |
+| 画像面板 | 设置页 + 侧栏 | 名册、逐条编辑、灌注设置、原文 |
 | 对齐栏样式 | 浏览器半边 | 把对齐栏与收尾检测调小调淡，正文不动 |
 | 自查工具 | 工具 | `net-clean-check`、`profile-lint`、`gate-check`；`profile-lint` 逐条检查画像：条目超过 40 字（去掉列表序号后连标点计）直接判为不可用并逐条列出，让 AI 当场改短；`gate-check` 默认走 entries 工具代笔，全过后自动回写任务树关卡行并清理本轮文档 |
 | 设置页 | 设置页 + 宿主路由 | 思考提醒（起始秒数／复查间隔／内容／开关）、收尾检测开关、跨回合查询开关、上下文压缩插件提醒；设置存 `$DSH_HOME/evolve/evolution-settings.json` |

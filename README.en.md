@@ -15,7 +15,7 @@ One package, the whole Evolution mode: the preset itself plus the task tree, pro
 | The mode | agent preset | persona (four stages) + composition rows + maintenance skill |
 | Task tree | tool + sidebar panel | `task-tree` tool, per-turn alignment injection; trees under `$DSH_HOME/task-trees/sessions/` |
 | Profile injection | host hook | injects `$DSH_HOME/evolve/user-profile.md` and the task-profile list at session start; ships no profile content |
-| Profile panel | settings + sidebar | roster, per-entry editing, structure, settings, raw text |
+| Profile panel | settings + sidebar | roster, per-entry editing, injection settings, raw text |
 | Alignment-bar styling | browser half | smaller, dimmer alignment bar and closing check; the body is untouched |
 | Self-check tools | tools | `net-clean-check`, `profile-lint`, `gate-check`; `profile-lint` checks every profile entry: anything over 40 characters (list marker excluded, punctuation counted) is marked unusable and listed, so the AI shortens it on the spot; `gate-check` defaults to tool-drafted `entries` and writes the gate result back to the task tree on pass |
 | Settings page | settings page + host routes | thinking reminder (start seconds / retry interval / content / on-off), closing-check switch, cross-session query switch, compression-plugin notice; stored in `$DSH_HOME/evolve/evolution-settings.json` |
